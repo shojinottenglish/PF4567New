@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Grammar Quest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4); }
+        .timer-container { width: 100%; height: 8px; background-color: #334155; border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
+        .timer-bar { height: 100%; width: 100%; transition: width 1s linear; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app-container" class="w-full max-w-3xl">
+        
+        <!-- Home Screen -->
+        <div id="home-screen" class="glass-panel rounded-2xl p-8 text-center shadow-2xl">
+            <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400 mb-2 drop-shadow-sm">English Grammar Quest</h1>
+            <p class="text-gray-400 mb-8">不定詞・動名詞・分詞マスターへの道 (全問題網羅版)</p>
+            
+            <div class="space-y-4 max-w-md mx-auto">
+                <button onclick="startLevel('STEP 04')" class="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 rounded-xl font-bold text-lg shadow-lg transform hover:scale-105 transition">STEP 04: 不定詞と動名詞</button>
+                <button onclick="startLevel('STEP 05')" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-xl font-bold text-lg shadow-lg transform hover:scale-105 transition">STEP 05: 不定詞</button>
+                <button onclick="startLevel('STEP 06')" class="w-full py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 rounded-xl font-bold text-lg shadow-lg transform hover:scale-105 transition">STEP 06: 動名詞</button>
+                <button onclick="startLevel('STEP 07')" class="w-full py-4 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 rounded-xl font-bold text-lg shadow-lg transform hover:scale-105 transition">STEP 07: 分詞</button>
+                <button onclick="startLevel('ALL')" class="w-full py-4 mt-6 border-2 border-indigo-500 text-indigo-400 hover:bg-indigo-500/20 rounded-xl font-bold text-lg shadow-lg transform hover:scale-105 transition">ALL STAGES (全問サバイバル)</button>
+            </div>
+            <p class="text-xs text-gray-500 mt-8">ルール: 制限時間20秒。ライフ3つ。正解で偏差値+2。<br>不正解・タイムオーバーでライフ減少。</p>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="hidden glass-panel rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+            <div class="flex justify-between items-center mb-4 text-sm font-semibold text-gray-300 border-b border-gray-700 pb-2">
+                <div id="lives-display" class="text-xl">❤️❤️❤️</div>
+                <div id="question-counter">Question 1 / 10</div>
+                <div>偏差値: <span id="hensachi-display" class="text-indigo-400 text-xl font-bold drop-shadow-md">0</span></div>
+            </div>
+            
+            <div class="timer-container">
+                <div id="timer-bar" class="timer-bar bg-green-500"></div>
+            </div>
+
+            <div id="question-text" class="mb-8 min-h-[120px] flex flex-col justify-center">
+                <!-- Question will be loaded here -->
+            </div>
+            
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <!-- Options will be loaded here -->
+            </div>
+            
+            <!-- Feedback Overlay -->
+            <div id="feedback-overlay" class="hidden absolute inset-0 bg-slate-900/95 flex items-center justify-center p-6 z-10 backdrop-blur-sm">
+                <div class="text-center w-full max-w-xl">
+                    <h2 id="feedback-title" class="text-4xl font-bold mb-4 drop-shadow-md"></h2>
+                    <div id="feedback-detail" class="mb-8 text-lg"></div>
+                    <button onclick="processNext()" class="px-10 py-4 bg-indigo-600 hover:bg-indigo-500 rounded-full font-bold text-xl shadow-lg transition transform hover:scale-105">Next <i class="fas fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden glass-panel rounded-2xl p-8 text-center shadow-2xl">
+            <h2 id="result-title" class="text-4xl font-bold mb-6 drop-shadow-lg"></h2>
+            <div id="result-message" class="text-xl text-gray-300 mb-8 leading-relaxed"></div>
+            <button onclick="goHome()" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold text-lg shadow-lg transition">タイトルへ戻る</button>
+        </div>
+
+    </div>
+
+    <script>
+        // お客様から提供された全115問を1問も削らずに完全収録
+        const quizData = [
+            // ================= STEP 04 =================
+            { step: 'STEP 04', id: 'FRAME 026', type: 'fill', text: 'I’ve decided (　　　) a lawyer.', options: ['becoming', 'become', 'became', 'to become'], answer: 'to become' },
+            { step: 'STEP 04', id: 'FRAME 027', type: 'fill', text: 'I’ve finished (　　　) the room, and I’m really hungry. What’s for dinner?', options: ['cleaning', 'to clean', 'cleaned', 'being cleaned'], answer: 'cleaning' },
+            { step: 'STEP 04', id: 'FRAME 028', type: 'fill', text: 'Remember (　　　) the door before you leave.', options: ['close', 'to close', 'closing', 'you close'], answer: 'to close' },
+            { step: 'STEP 04', id: 'FRAME 029', type: 'fill', text: 'I want you (　　　) English to communicate with the world.', options: ['learn', 'learned', 'learning', 'to learn'], answer: 'to learn' },
+            { step: 'STEP 04', id: 'FRAME 030', type: 'fill', text: 'Mary saw a police officer (　　　) the room.', options: ['enter', 'enters', 'to enter', 'have entered'], answer: 'enter' },
+            { step: 'STEP 04', id: 'FRAME 031', type: 'fill', text: 'Don’t (　　　) the students enter this room.', options: ['allow', 'let', 'permit', 'admit'], answer: 'let' },
+            { step: 'STEP 04', id: 'EX A-01', type: 'fill', text: 'I’ve decided (　　　) here. I’m tired.', options: ['stay', 'stayed', 'staying', 'to stay'], answer: 'to stay' },
+            { step: 'STEP 04', id: 'EX A-02', type: 'fill', text: 'Father promised (　　　) his son to the zoo on Sunday.', options: ['taking', 'took', 'to take', 'have taken'], answer: 'to take' },
+            { step: 'STEP 04', id: 'EX A-03', type: 'fill', text: 'The doctor has advised me not to eat eggs anymore, so I’ve stopped (　　　) them.', options: ['to have bought', 'buying', 'for buying', 'to buy'], answer: 'buying' },
+            { step: 'STEP 04', id: 'EX A-04', type: 'fill', text: 'Have you finished (　　　) your essay?', options: ['to write', 'writing', 'to have written', 'to be writing'], answer: 'writing' },
+            { step: 'STEP 04', id: 'EX A-05', type: 'fill', text: 'I can’t afford (　　　) a new car.', options: ['to buying', 'to buy', 'buy', 'bought'], answer: 'to buy' },
+            { step: 'STEP 04', id: 'EX A-06', type: 'fill', text: 'You had better avoid (　　　) anything to embarrass your parents.', options: ['say', 'to say', 'saying', 'to have said'], answer: 'saying' },
+            { step: 'STEP 04', id: 'EX A-07', type: 'fill', text: 'You ought to think about giving up (　　　). It’s bad for your health.', options: ['smoking', 'to smoke', 'smoke', 'being smoking'], answer: 'smoking' },
+            { step: 'STEP 04', id: 'EX A-08', type: 'fill', text: 'Have you ever considered (　　　) in Canada?', options: ['to work', 'being working', 'to be worked', 'working'], answer: 'working' },
+            { step: 'STEP 04', id: 'EX A-09', type: 'fill', text: 'After a lot of problems she (　　　) to learn to drive a car.', options: ['gave up', 'managed', 'put off', 'succeeded'], answer: 'managed' },
+            { step: 'STEP 04', id: 'EX A-10', type: 'fill', text: 'I will never forget (　　　) Paris last year. It was the best holiday I’ve ever had.', options: ['to visit', 'visit', 'visited', 'visiting'], answer: 'visiting' },
+            { step: 'STEP 04', id: 'EX A-11', type: 'fill', text: 'This story never (　　　) to impress the audience.', options: ['sees', 'fails', 'makes', 'becomes'], answer: 'fails' },
+            { step: 'STEP 04', id: 'EX A-12', type: 'fill', text: 'Please remember (　　　) by his office before you go home.', options: ['having stopped', 'stop', 'to stopping', 'to stop'], answer: 'to stop' },
+            { step: 'STEP 04', id: 'EX A-13', type: 'fill', text: 'I remember (　　　) Manhattan on business as a young journalist.', options: ['to visit', 'visiting', 'visit', 'visited'], answer: 'visiting' },
+            { step: 'STEP 04', id: 'EX A-14', type: 'fill', text: 'Don’t forget (　　　) an appointment before you go to see the dentist.', options: ['making', 'to be making', 'to have been making', 'to make'], answer: 'to make' },
+            { step: 'STEP 04', id: 'EX A-15', type: 'fill', text: 'We tried (　　　) on the door several times, but there was no answer.', options: ['knock', 'knocking', 'to knocking', 'have knocked'], answer: 'knocking' },
+            { step: 'STEP 04', id: 'EX A-16', type: 'fill', text: 'His grandfather wants (　　　) study to become an engineer.', options: ['him that', 'he that', 'him to', 'to him'], answer: 'him to' },
+            { step: 'STEP 04', id: 'EX A-17', type: 'fill', text: 'The doctor advised (　　　) a complete rest.', options: ['her to take', 'her take', 'her taken', 'her taking'], answer: 'her to take' },
+            { step: 'STEP 04', id: 'EX A-18', type: 'fill', text: 'We all tried to (　　　) her to dance.', options: ['argue', 'persuade', 'claim', 'prevent'], answer: 'persuade' },
+            { step: 'STEP 04', id: 'EX A-19', type: 'fill', text: 'Several people saw him (　　　) the bag.', options: ['to be taken', 'take', 'to take', 'took'], answer: 'take' },
+            { step: 'STEP 04', id: 'EX A-20', type: 'fill', text: 'I know the song very well because I often heard my father (　　　) it.', options: ['sang', 'sung', 'sings', 'sing'], answer: 'sing' },
+            { step: 'STEP 04', id: 'EX A-21', type: 'fill', text: 'My mother wouldn’t (　　　) me eat more than one ice cream a day.', options: ['admit', 'get', 'let', 'permit'], answer: 'let' },
+            { step: 'STEP 04', id: 'EX A-22', type: 'fill', text: 'The ending of the movie was so touching that it made everyone (　　　).', options: ['to cry', 'to crying', 'cry', 'in cry'], answer: 'cry' },
+            { step: 'STEP 04', id: 'EX A-23', type: 'fill', text: 'I don’t know how I can get my children (　　　) their homework.', options: ['did', 'do', 'done', 'to do'], answer: 'to do' },
+            { step: 'STEP 04', id: 'EX A-24', type: 'fill', text: 'Because my mother was sick in bed, she had me (　　　) the dishes after dinner.', options: ['wash', 'washed', 'have washed', 'to wash'], answer: 'wash' },
+            
+            { step: 'STEP 04', id: 'EX B-01', type: 'error', text: 'If you are ①the kind of person who suffers ②from stress, you ③should consider ④to take more time to relax.', options: ['1', '2', '3', '4'], answer: '4' },
+            { step: 'STEP 04', id: 'EX B-02', type: 'error', text: '①Sometimes students avoid ②to look at the teacher ③if they ④don’t know the answer.', options: ['1', '2', '3', '4'], answer: '2' },
+            { step: 'STEP 04', id: 'EX B-03', type: 'error', text: '①Computers allow engineers ②testing ③dozens of options without ④producing expensive models.', options: ['1', '2', '3', '4'], answer: '2' },
+            { step: 'STEP 04', id: 'EX B-04', type: 'error', text: 'Although we are ①concerned with the problem of energy ②sources, we ③must not fail ④recognizing the need for environmental protection.', options: ['1', '2', '3', '4'], answer: '4' },
+            { step: 'STEP 04', id: 'EX B-05', type: 'error', text: 'I remember ①sit at the kitchen table in our Kuala Lumpur home ②when I was eight, ③watching my mother ④fix dinner.', options: ['1', '2', '3', '4'], answer: '1' },
+            
+            { step: 'STEP 04', id: 'EX C-01', type: 'order', text: '暗くなる前に必ず戻って来なさい。<br>Don’t ( to / it / before / back / come / forget ) gets dark.', options: ['forget to come back before it', 'come back to forget before it', 'forget coming back to before it', 'forget to back come before it'], answer: 'forget to come back before it' },
+            { step: 'STEP 04', id: 'EX C-02', type: 'order', text: '車で駅まで送って行こうか。<br>Do ( drive / you / me / to / want / you ) to the station?', options: ['you want me to drive you', 'you want you to drive me', 'me want to drive you you', 'you drive me to want you'], answer: 'you want me to drive you' },
+            { step: 'STEP 04', id: 'EX C-03', type: 'order', text: '医学の進歩により，人々はより長生きできるようになった。<br>( to / people / live / enabled / have / longer / medical advancements ).', options: ['medical advancements have enabled people to live longer', 'medical advancements have people enabled to live longer', 'medical advancements enabled people have to live longer', 'people have enabled medical advancements to live longer'], answer: 'medical advancements have enabled people to live longer' },
+            { step: 'STEP 04', id: 'EX C-04', type: 'order', text: 'スーザンに言われてピーターは決心を変えた。［1語不要］<br>( because / caused / change / his / mind / Peter / Susan’s / to / words ).', options: ['Susan’s words caused Peter to change his mind', 'Susan’s words caused to Peter change his mind', 'Peter caused Susan’s words to change his mind', 'Susan’s words change his mind to caused Peter'], answer: 'Susan’s words caused Peter to change his mind' },
+            { step: 'STEP 04', id: 'EX C-05', type: 'order', text: '( the students / themselves / introduce / made / to / the teacher ) get to know each other in the first class.', options: ['the teacher made the students introduce themselves to', 'the teacher made themselves introduce the students to', 'the students made the teacher introduce themselves to', 'the teacher to made the students introduce themselves'], answer: 'the teacher made the students introduce themselves to' },
+
+            // ================= STEP 05 =================
+            { step: 'STEP 05', id: 'FRAME 032', type: 'fill', text: 'It is natural (　　　) babies to cry when they are hungry.', options: ['some', 'that', 'for', 'at'], answer: 'for' },
+            { step: 'STEP 05', id: 'FRAME 033', type: 'fill', text: 'Jack had found (　　　) hard to talk to Beth.', options: ['it', 'of', 'out', 'that'], answer: 'it' },
+            { step: 'STEP 05', id: 'FRAME 034', type: 'fill', text: 'I have nothing (　　　). Will you lend me your pencil?', options: ['to write', 'to write with', 'to write for', 'to write by'], answer: 'to write with' },
+            { step: 'STEP 05', id: 'FRAME 035', type: 'fill', text: 'Caesar entered the town (　　　) that the enemy had fled already.', options: ['of finding', 'found', 'only to find', 'only to be found'], answer: 'only to find' },
+            { step: 'STEP 05', id: 'FRAME 036', type: 'fill', text: 'It is very kind (　　　) you to give me a ride to the station.', options: ['of', 'for', 'to', 'in'], answer: 'of' },
+            { step: 'STEP 05', id: 'FRAME 037', type: 'fill', text: 'Through this program we hope to persuade school children (　　　) smoking or drugs.', options: ['to not try', 'not to try', 'try not to', 'try to not'], answer: 'not to try' },
+            { step: 'STEP 05', id: 'FRAME 038', type: 'fill', text: 'My father has just got home from Italy. He (　　　) his trip very much.', options: ['seems to have enjoyed', 'has seemed to enjoy', 'seems to enjoy', 'seems to be enjoying'], answer: 'seems to have enjoyed' },
+            { step: 'STEP 05', id: 'FRAME 039', type: 'fill', text: 'Mr. Thompson was (　　　) to buy such an expensive car.', options: ['rich enough', 'too rich', 'so rich', 'less rich'], answer: 'rich enough' },
+            { step: 'STEP 05', id: 'FRAME 040', type: 'fill', text: 'The trouble with you is that you do not know (　　　) manage your time.', options: ['how do', 'how to', 'how do you', 'how you are'], answer: 'how to' },
+            { step: 'STEP 05', id: 'FRAME 041', type: 'fill', text: 'Strange (　　　), I didn’t really enjoy the musical.', options: ['said', 'saying', 'to say', 'say'], answer: 'to say' },
+            { step: 'STEP 05', id: 'EX A-01', type: 'fill', text: 'It is difficult (　　　) the English exam.', options: ['in passing', 'to passed', 'to pass', 'pass'], answer: 'to pass' },
+            { step: 'STEP 05', id: 'EX A-02', type: 'fill', text: 'The young woman had no one (　　　) with about her future.', options: ['to talk', 'talking', 'of talking', 'to have talked'], answer: 'to talk' },
+            { step: 'STEP 05', id: 'EX A-03', type: 'fill', text: 'Susan opened the box, (　　　) to find it empty.', options: ['but', 'next', 'only', 'soon'], answer: 'only' },
+            { step: 'STEP 05', id: 'EX A-04', type: 'fill', text: 'His grandfather lived (　　　) ninety-two and was the head of the company for many years.', options: ['being', 'to be', 'for being', 'till he would be'], answer: 'to be' },
+            { step: 'STEP 05', id: 'EX A-05', type: 'fill', text: 'It was careless (　　　) him to forget to lock the door.', options: ['for', 'of', 'with', 'to'], answer: 'of' },
+            { step: 'STEP 05', id: 'EX A-06', type: 'fill', text: 'My friends were warned (　　　) the mountain in such bad weather.', options: ['in climbing', 'not to climb', 'of no climbing', 'to climb'], answer: 'not to climb' },
+            { step: 'STEP 05', id: 'EX A-07', type: 'fill', text: 'Half of the houses on the island are said (　　　) damaged by the typhoon.', options: ['having', 'to be being', 'to have', 'to have been'], answer: 'to have been' },
+            { step: 'STEP 05', id: 'EX A-08', type: 'fill', text: 'The boy turned on his father’s computer, though he had been told (　　　).', options: ['not do it', 'not to', 'to do not', 'to not'], answer: 'not to' },
+            { step: 'STEP 05', id: 'EX A-09', type: 'fill', text: 'The textbook is (　　　) for a college student to read.', options: ['easy enough', 'so easy as', 'so easy that', 'such easy'], answer: 'easy enough' },
+            { step: 'STEP 05', id: 'EX A-10', type: 'fill', text: 'Mr. Smith doesn’t know (　　　) a computer and is afraid to touch one.', options: ['way to use', 'how he should to use', 'the way of use', 'how to use'], answer: 'how to use' },
+            { step: 'STEP 05', id: 'EX A-11', type: 'fill', text: 'I can’t decide (　　　) go to Australia or New Zealand.', options: ['to if', 'whether', 'whether to', 'to whether'], answer: 'whether to' },
+            { step: 'STEP 05', id: 'EX A-12', type: 'fill', text: 'To begin (　　　), let’s have a look at Chapter 5.', options: ['from', 'by', 'for', 'with'], answer: 'with' },
+            { step: 'STEP 05', id: 'EX A-13', type: 'fill', text: 'To (　　　) the truth, I still haven’t finished my homework.', options: ['say', 'tell', 'speak', 'mention'], answer: 'tell' },
+            { step: 'STEP 05', id: 'EX A-14', type: 'fill', text: '“I heard you were invited to the President’s party.” “Yes. I was surprised at how easy the President was (　　　).”', options: ['for talking', 'talking to', 'to talk', 'to talk to'], answer: 'to talk to' },
+            { step: 'STEP 05', id: 'EX A-15', type: 'fill', text: 'The river is dangerous to (　　　) in July.', options: ['being swum', 'swim in', 'swim it', 'swimming'], answer: 'swim in' },
+            { step: 'STEP 05', id: 'EX A-16', type: 'fill', text: 'She went to France in (　　　) to study French.', options: ['as', 'intention', 'order', 'spite'], answer: 'order' },
+            { step: 'STEP 05', id: 'EX A-17', type: 'fill', text: 'The girl was so kind (　　　) me to the station.', options: ['as to take', 'of taking', 'in order to take', 'that it takes'], answer: 'as to take' },
+            { step: 'STEP 05', id: 'EX A-18', type: 'fill', text: 'The problem was (　　　) difficult for him to solve.', options: ['too', 'to', 'two', 'so'], answer: 'too' },
+            { step: 'STEP 05', id: 'EX A-19', type: 'fill', text: 'We talked quietly (　　　) disturb him in his study.', options: ['not so as to', 'so not as to', 'so as not to', 'so as to no'], answer: 'so as not to' },
+            
+            { step: 'STEP 05', id: 'EX B-01', type: 'error', text: 'An experiment is now under way in Hokkaido ①to test the effects of using snow ②to keep food fresh for a long period. Crops are believed ③to increase their sweetness when ④to preserve in snow.', options: ['1', '2', '3', '4'], answer: '4' },
+            { step: 'STEP 05', id: 'EX B-02', type: 'error', text: 'It ①is up to the organizers of the concert to decide ②whether or not give profits ③from the concert to victims of ④the recent flood.', options: ['1', '2', '3', '4'], answer: '2' },
+            { step: 'STEP 05', id: 'EX B-03', type: 'error', text: 'It ①is clear to me that John is ②enough experienced to be given ③more responsibility ④for product development.', options: ['1', '2', '3', '4'], answer: '2' },
+            
+            { step: 'STEP 05', id: 'EX C-01', type: 'order', text: '初めのうち，私は新しい生活になかなかなじめなかった。<br>At first, I ( to / get / difficult / it / used / found ) to my new life.', options: ['found it difficult to get used', 'found difficult it to get used', 'found it to get used difficult', 'it found difficult to get used'], answer: 'found it difficult to get used' },
+            { step: 'STEP 05', id: 'EX C-02', type: 'order', text: 'この家は私たちが住めるだけの広さがある。<br>This house is ( enough / for / in / large / us / live / to ).', options: ['large enough for us to live in', 'large enough for us in to live', 'enough large for us to live in', 'large for us enough to live in'], answer: 'large enough for us to live in' },
+            { step: 'STEP 05', id: 'EX C-03', type: 'order', text: 'せっかくフォード氏のオフィスに行ったのに，彼はすでに立ち去ったあとだった。<br>I went to Mr. Ford’s office ( find / had left / he / only / that / to ).', options: ['only to find that he had left', 'that only to find he had left', 'to find only that he had left', 'he had left that only to find'], answer: 'only to find that he had left' },
+            { step: 'STEP 05', id: 'EX C-04', type: 'order', text: '一言も聞き漏らさないように，スミス教授の説明を注意深く聞きました。<br>I listened to Professor Smith carefully ( as / miss / so / to / not ) a single word.', options: ['so as not to miss', 'as so not to miss', 'not so as to miss', 'so not as to miss'], answer: 'so as not to miss' },
+            { step: 'STEP 05', id: 'EX C-05', type: 'order', text: 'I had ( opportunity / no / it / to / discuss / with ) her.', options: ['no opportunity to discuss it with', 'no opportunity it to discuss with', 'it no opportunity to discuss with', 'no opportunity with to discuss it'], answer: 'no opportunity to discuss it with' },
+            { step: 'STEP 05', id: 'EX C-06', type: 'order', text: 'Mr. Miller ( it / for his son / important / to study English / thought ).', options: ['thought it important for his son to study English', 'thought important it for his son to study English', 'thought it for his son important to study English', 'for his son thought it important to study English'], answer: 'thought it important for his son to study English' },
+            { step: 'STEP 05', id: 'EX C-07', type: 'order', text: 'He arrived early at the ticket office only ( to be / that / the tickets / told / all ) for the show had already been sold out.', options: ['to be told that all the tickets', 'that to be told all the tickets', 'all the tickets to be told that', 'to be told all that the tickets'], answer: 'to be told that all the tickets' },
+            { step: 'STEP 05', id: 'EX C-08', type: 'order', text: 'The police haven’t found any clues. The thief seems to have ( gloves / in order / not / to leave / worn ) any fingerprints when he broke in.', options: ['worn gloves in order not to leave', 'worn gloves not in order to leave', 'in order not to leave worn gloves', 'worn gloves in order to not leave'], answer: 'worn gloves in order not to leave' },
+
+            // ================= STEP 06 =================
+            { step: 'STEP 06', id: 'FRAME 042', type: 'fill', text: 'You should always remember to brush your teeth after (　　　).', options: ['ate', 'eating', 'was eaten', 'have eaten'], answer: 'eating' },
+            { step: 'STEP 06', id: 'FRAME 043', type: 'fill', text: 'My manager insists on (　　　) the meeting in place of him.', options: ['me attend', 'me to attend', 'my attendance', 'my attending'], answer: 'my attending' },
+            { step: 'STEP 06', id: 'FRAME 044', type: 'fill', text: 'I’m sorry for (　　　) your email sooner.', options: ['not to answer', 'not having answered', 'not to have answer', 'no answering'], answer: 'not having answered' },
+            { step: 'STEP 06', id: 'FRAME 045', type: 'fill', text: 'She is not used to (　　　) formal letters.', options: ['writing', 'write', 'writes', 'written'], answer: 'writing' },
+            { step: 'STEP 06', id: 'FRAME 046', type: 'fill', text: 'She didn’t mean to make him feel like (　　　).', options: ['cried', 'cry', 'crying', 'to cry'], answer: 'crying' },
+            { step: 'STEP 06', id: 'FRAME 047', type: 'fill', text: 'It is no (　　　) crying over spilt milk.', options: ['while', 'time', 'help', 'use'], answer: 'use' },
+            { step: 'STEP 06', id: 'FRAME 048', type: 'fill', text: 'There is (　　　) what will happen to us tomorrow.', options: ['no having told', 'no telling', 'not telling', 'not to tell'], answer: 'no telling' },
+            { step: 'STEP 06', id: 'FRAME 049', type: 'fill', text: 'My father received an email saying that Meg had succeeded in (　　　) a new job.', options: ['find', 'to find', 'found', 'finding'], answer: 'finding' },
+            { step: 'STEP 06', id: 'FRAME 050', type: 'fill', text: 'This bicycle needs (　　　).', options: ['of fixing', 'being fixed', 'fixing', 'of being fixed'], answer: 'fixing' },
+            { step: 'STEP 06', id: 'EX A-01', type: 'fill', text: 'Ken obtained a driver’s license before (　　　) the university.', options: ['to enter', 'entering', 'his entrance', 'he had entering'], answer: 'entering' },
+            { step: 'STEP 06', id: 'EX A-02', type: 'fill', text: 'His doctor insists (　　　) for a few days.', options: ['on he is resting', 'him on rest', 'on his resting', 'him resting'], answer: 'on his resting' },
+            { step: 'STEP 06', id: 'EX A-03', type: 'fill', text: '“Mother, this summer I want to travel abroad alone.” “What? I can’t agree to (　　　) alone.”', options: ['your travel', 'your traveling', 'you to travel', 'you to be traveled'], answer: 'your traveling' },
+            { step: 'STEP 06', id: 'EX A-04', type: 'fill', text: 'Some people showed up at the wedding party without (　　　).', options: ['invited', 'being invited', 'they are invited', 'invite'], answer: 'being invited' },
+            { step: 'STEP 06', id: 'EX A-05', type: 'fill', text: 'He repents of (　　　) his studies in his school days.', options: ['having neglected', 'being neglected', 'having been neglected', 'neglecting in'], answer: 'having neglected' },
+            { step: 'STEP 06', id: 'EX A-06', type: 'fill', text: 'I (　　　) the food in the university cafeteria.', options: ['used to eating', 'am used to eat', 'am used to eating', 'would use to eat'], answer: 'am used to eating' },
+            { step: 'STEP 06', id: 'EX A-07', type: 'fill', text: 'Though it’s very cold tonight, do you feel like (　　　)?', options: ['go', 'to go', 'gone', 'going out'], answer: 'going out' },
+            { step: 'STEP 06', id: 'EX A-08', type: 'fill', text: 'There is no (　　　) what will happen in the near future.', options: ['to know', 'knowing', 'known', 'knowingness'], answer: 'knowing' },
+            { step: 'STEP 06', id: 'EX A-09', type: 'fill', text: 'It is no use (　　　) her any advice.', options: ['by giving', 'give', 'giving', 'of giving'], answer: 'giving' },
+            { step: 'STEP 06', id: 'EX A-10', type: 'fill', text: 'My sister is looking forward (　　　) abroad after graduation.', options: ['to go', 'going', 'go', 'to going'], answer: 'to going' },
+            { step: 'STEP 06', id: 'EX A-11', type: 'fill', text: 'When it comes (　　　), John is definitely the best in his class.', options: ['for jog', 'for jogging', 'to jog', 'to jogging'], answer: 'to jogging' },
+            { step: 'STEP 06', id: 'EX A-12', type: 'fill', text: 'After visiting Los Angeles, I plan on (　　　) in San Francisco for next month’s meeting.', options: ['to staying', 'to stay', 'staying', 'stay'], answer: 'staying' },
+            { step: 'STEP 06', id: 'EX A-13', type: 'fill', text: 'This printer (　　　). It doesn’t work at all.', options: ['needs repairing', 'needs to repair', 'has to repair', 'must be repairing'], answer: 'needs repairing' },
+            { step: 'STEP 06', id: 'EX A-14', type: 'fill', text: 'I have a strong objection (　　　) treated like this.', options: ['to be', 'to being', 'whether I am', 'whether I should be'], answer: 'to being' },
+            
+            { step: 'STEP 06', id: 'EX B-01', type: 'error', text: 'Nancy was ①so happy ②that she felt like ③to sing ④a song.', options: ['1', '2', '3', '4'], answer: '3' },
+            { step: 'STEP 06', id: 'EX B-02', type: 'error', text: '①The teacher ②criticized her for ③make ④the same mistake again and again.', options: ['1', '2', '3', '4'], answer: '3' },
+            { step: 'STEP 06', id: 'EX B-03', type: 'error', text: 'Mrs. Smith in the administration can ①be relied upon when it comes ②in handling students’ problems because she has ③a lot of experience as a counselor at ④a boys’ high school.', options: ['1', '2', '3', '4'], answer: '2' },
+            
+            { step: 'STEP 06', id: 'EX C-01', type: 'fill', text: 'It is useless to try to persuade him to do the work.<br>It is (　　　) trying to persuade him to do the work.', options: ['no use', 'not use', 'useless', 'no useful'], answer: 'no use' },
+            { step: 'STEP 06', id: 'EX C-02', type: 'fill', text: 'We thought it impossible to deny the fact.<br>We thought that there was no (　　　) the fact.', options: ['denied', 'deny', 'denying', 'to deny'], answer: 'denying' },
+            { step: 'STEP 06', id: 'EX C-03', type: 'fill', text: 'You must have your shirt mended.<br>Your shirt (　　　) mending.', options: ['needs', 'wants', 'has', 'requires'], answer: 'needs' },
+            
+            { step: 'STEP 06', id: 'EX D-01', type: 'order', text: '彼は若いとき怠慢であったことを悔やんでいる。<br>He ( lazy / regrets / having / been ) in his youth.', options: ['regrets having been lazy', 'regrets been having lazy', 'having regrets been lazy', 'regrets lazy having been'], answer: 'regrets having been lazy' },
+            { step: 'STEP 06', id: 'EX D-02', type: 'order', text: '新しくできた公園を散歩するのはどうですか。<br>( to / do / say / you / what ) taking a walk in the new park?', options: ['What do you say to', 'What say do you to', 'What do to you say', 'What you do say to'], answer: 'What do you say to' },
+            { step: 'STEP 06', id: 'EX D-03', type: 'order', text: 'A: How do you like your new apartment?<br>B: Well, I sometimes feel lonely. I’m still not ( to / by / living / myself / used ).', options: ['used to living by myself', 'used by myself to living', 'living used to by myself', 'used to by myself living'], answer: 'used to living by myself' },
+            { step: 'STEP 06', id: 'EX D-04', type: 'order', text: '原子力は有用なエネルギーであるが，常に我々の恐怖感がともなっていることは否定できない。<br>Nuclear energy is a useful energy resource, but ( always associated / denying / it is / no / that / there is ) with our fears.', options: ['there is no denying that it is always associated', 'it is no denying that there is always associated', 'there is no always associated that it is denying', 'there is always associated that it is no denying'], answer: 'there is no denying that it is always associated' },
+            { step: 'STEP 06', id: 'EX D-05', type: 'order', text: 'I don’t ( like / feel / sweet / for / anything / having ) breakfast.', options: ['feel like having anything sweet for', 'feel having anything sweet like for', 'like feel having anything sweet for', 'feel like anything sweet having for'], answer: 'feel like having anything sweet for' },
+            { step: 'STEP 06', id: 'EX D-06', type: 'order', text: 'There is no good reason for ( if / less than men / paying women / the same / they do ) job.', options: ['paying women less than men if they do the same', 'paying women if they do the same less than men', 'paying women the same less than men if they do', 'paying women less than men if the same they do'], answer: 'paying women less than men if they do the same' },
+            { step: 'STEP 06', id: 'EX D-07', type: 'order', text: 'Mike talked about his sad experience. Nobody in the room ( being / his story / moved / without / heard ) to tears.', options: ['heard his story without being moved', 'without heard his story being moved', 'heard being moved without his story', 'heard his story being without moved'], answer: 'heard his story without being moved' },
+
+            // ================= STEP 07 =================
+            { step: 'STEP 07', id: 'FRAME 051', type: 'fill', text: 'Some of your (　　　) items were found this morning.', options: ['loss', 'losing', 'lost', 'lose'], answer: 'lost' },
+            { step: 'STEP 07', id: 'FRAME 052', type: 'fill', text: 'The tall man (　　　) near the door is my father.', options: ['stood', 'stands', 'standing', 'is standing'], answer: 'standing' },
+            { step: 'STEP 07', id: 'FRAME 053', type: 'fill', text: 'Please remain (　　　) for a couple of minutes.', options: ['in seat', 'seating', 'to seat', 'seated'], answer: 'seated' },
+            { step: 'STEP 07', id: 'FRAME 054', type: 'fill', text: 'I sometimes heard my father (　　　) a song in the bathroom late at night.', options: ['singing', 'to sing', 'to be singing', 'having sung'], answer: 'singing' },
+            { step: 'STEP 07', id: 'FRAME 055', type: 'fill', text: 'She heard her name (　　　) from behind.', options: ['call', 'to call', 'calling', 'called'], answer: 'called' },
+            { step: 'STEP 07', id: 'FRAME 056', type: 'fill', text: 'Because the room was terribly noisy, I couldn’t make myself (　　　).', options: ['hear', 'heard', 'hearing', 'to hear'], answer: 'heard' },
+            { step: 'STEP 07', id: 'FRAME 057', type: 'fill', text: '(　　　), Naomi remained silent.', options: ['What to say not knowing', 'Not what to say knowing', 'Not knowing what to say', 'Don’t knowing what to say'], answer: 'Not knowing what to say' },
+            { step: 'STEP 07', id: 'FRAME 058', type: 'fill', text: '(　　　) from the plane, the islands were very pretty.', options: ['Seeing', 'Seen', 'To see', 'To be seen'], answer: 'Seen' },
+            { step: 'STEP 07', id: 'FRAME 059', type: 'fill', text: '(　　　) a fine day yesterday, I took my son fishing.', options: ['Being', 'Having been', 'It being', 'It was'], answer: 'It being' },
+            { step: 'STEP 07', id: 'FRAME 060', type: 'fill', text: '(　　　) the joke before, I didn’t find it funny the second time.', options: ['Hearing', 'Heard', 'Having heard', 'Hear'], answer: 'Having heard' },
+            { step: 'STEP 07', id: 'FRAME 061', type: 'fill', text: 'We will come tomorrow, (　　　).', options: ['weather permitting', 'weather permits', 'weather to permit', 'weather permitted'], answer: 'weather permitting' },
+            { step: 'STEP 07', id: 'FRAME 062', type: 'fill', text: 'The boss was standing at the door with her (　　　).', options: ['fold arms', 'arms folded', 'folds arms', 'arms to fold'], answer: 'arms folded' },
+            { step: 'STEP 07', id: 'EX A-01', type: 'fill', text: 'She didn’t check if she had a clean (　　　) shirt.', options: ['iron', 'ironed', 'having ironed', 'being ironed'], answer: 'ironed' },
+            { step: 'STEP 07', id: 'EX A-02', type: 'fill', text: 'The boy (　　　) in the accident was taken to the hospital.', options: ['injuring', 'to injure', 'injured', 'has injured'], answer: 'injured' },
+            { step: 'STEP 07', id: 'EX A-03', type: 'fill', text: 'The quality of the sound (　　　) from those speakers shows why they are so expensive.', options: ['comes', 'is coming', 'came', 'coming'], answer: 'coming' },
+            { step: 'STEP 07', id: 'EX A-04', type: 'fill', text: 'The colorful cell phones (　　　) at the store are popular among young people.', options: ['are sold', 'sell', 'sold', 'to have sold'], answer: 'sold' },
+            { step: 'STEP 07', id: 'EX A-05', type: 'fill', text: 'The poor baby elephant was found (　　　) from its mother in the eastern part of Sri Lanka.', options: ['selected', 'separated', 'selecting', 'separating'], answer: 'separated' },
+            { step: 'STEP 07', id: 'EX A-06', type: 'fill', text: 'Keep the water (　　　) until it gets hot.', options: ['run', 'to run', 'running', 'to be running'], answer: 'running' },
+            { step: 'STEP 07', id: 'EX A-07', type: 'fill', text: 'I have heard this song (　　　) many times on the radio.', options: ['sing', 'singing', 'sung', 'to sing'], answer: 'sung' },
+            { step: 'STEP 07', id: 'EX A-08', type: 'fill', text: 'The background music was so loud that I couldn’t make myself (　　　).', options: ['hear', 'heard', 'to hear', 'hearing'], answer: 'heard' },
+            { step: 'STEP 07', id: 'EX A-09', type: 'fill', text: '(　　　) way to go, I had to guess.', options: ['Knowing what', 'To know not which', 'Not to know what', 'Not knowing which'], answer: 'Not knowing which' },
+            { step: 'STEP 07', id: 'EX A-10', type: 'fill', text: '(　　　) Sunday, the bank was closed.', options: ['Being', 'Being it', 'It being', 'It was'], answer: 'It being' },
+            { step: 'STEP 07', id: 'EX A-11', type: 'fill', text: 'There (　　　) no further problems to discuss, we called off the meeting.', options: ['being', 'be', 'are', 'is'], answer: 'being' },
+            { step: 'STEP 07', id: 'EX A-12', type: 'fill', text: '(　　　) from this angle, the doll looks more attractive.', options: ['On viewing', 'To view', 'Viewed', 'Viewing'], answer: 'Viewed' },
+            { step: 'STEP 07', id: 'EX A-13', type: 'fill', text: 'What (　　　) in that country?', options: ['is the speaking language', 'the language is spoken', 'is the language a speaking', 'is the language spoken'], answer: 'is the language spoken' },
+            { step: 'STEP 07', id: 'EX A-14', type: 'fill', text: 'Bob listened to my account with (　　　).', options: ['him closed eyes', 'his eyes closed', 'closing his eyes', 'his eyes closing'], answer: 'his eyes closed' },
+            { step: 'STEP 07', id: 'EX A-15', type: 'fill', text: 'Ted’s family is going to the lake for a picnic tomorrow, weather (　　　).', options: ['permits', 'permitted', 'permitting', 'will permit'], answer: 'permitting' },
+            { step: 'STEP 07', id: 'EX A-16', type: 'fill', text: '(　　　) his age, he still has a good memory.', options: ['To consider', 'It considered', 'Considered', 'Considering'], answer: 'Considering' },
+            { step: 'STEP 07', id: 'EX A-17', type: 'fill', text: 'It’s a shame that none of the people (　　　) for the job were accepted.', options: ['apply', 'applying', 'applied', 'application'], answer: 'applying' },
+            { step: 'STEP 07', id: 'EX A-18', type: 'fill', text: 'We don’t know if we can proceed with the project yet. We’ll keep you (　　　).', options: ['inform', 'informed', 'informing', 'to inform'], answer: 'informed' },
+            { step: 'STEP 07', id: 'EX A-19', type: 'fill', text: '(　　　) late without an appointment, I had to wait to see the doctor.', options: ['Arrived', 'Had arrived', 'Having arrived', 'Being arrived'], answer: 'Having arrived' },
+            { step: 'STEP 07', id: 'EX A-20', type: 'fill', text: '(　　　) from what he says, the situation is bad.', options: ['Judge', 'Judgment', 'Judging', 'Is judged'], answer: 'Judging' },
+            { step: 'STEP 07', id: 'EX A-21', type: 'fill', text: '(　　　) what their teacher said, the students were satisfied.', options: ['Having understood', 'Understood', 'To understand', 'Should understand'], answer: 'Having understood' },
+            
+            { step: 'STEP 07', id: 'EX B-01', type: 'error', text: 'I had no ①difficulty in making ②myself ③understand in English when I ④went to America last summer.', options: ['1', '2', '3', '4'], answer: '3' },
+            { step: 'STEP 07', id: 'EX B-02', type: 'error', text: 'The Osaka Expo ①hold in 1970 ②is usually seen as ③marking a shift in the perception of Japanese culture abroad.', options: ['1', '2', '3', '4'], answer: '1' },
+            { step: 'STEP 07', id: 'EX B-03', type: 'error', text: '①Comparing with last year, ②reported earnings in ③the first quarter of this year ④increased 30 percent, ⑤despite rumors ⑥to the contrary.', options: ['1', '2', '3', '4'], answer: '1' },
+            { step: 'STEP 07', id: 'EX B-04', type: 'error', text: 'All things ①to consider, he was lucky enough ②to get it ③at such ④a low price.', options: ['1', '2', '3', '4'], answer: '1' },
+            { step: 'STEP 07', id: 'EX B-05', type: 'error', text: '①Having discovered on a roadside ②outside the city, she was ③taken to hospital but died soon ④afterwards.', options: ['1', '2', '3', '4'], answer: '1' },
+            { step: 'STEP 07', id: 'EX B-06', type: 'error', text: 'Most ①children aging two through four have a period ②when they are a bit afraid of animals without even ③being harmed or ④seeing anybody hurt by dogs, cats or other animals.', options: ['1', '2', '3', '4'], answer: '1' },
+            
+            { step: 'STEP 07', id: 'EX C-01', type: 'order', text: '空模様から判断すれば，午後は雨になるでしょう。<br>( of / judging / the / from / the / look ) sky, it will rain in the afternoon.', options: ['judging from the look of the', 'judging of the look from the', 'the judging from look of the', 'judging from the of the look'], answer: 'judging from the look of the' },
+            { step: 'STEP 07', id: 'EX C-02', type: 'order', text: 'その子どもは小学校の近くに駐車してあった車の中で眠っているのを発見された。<br>The child ( a / in / parked / sleeping / found / car / was) near the elementary school.', options: ['was found sleeping in a parked car', 'found was sleeping in a parked car', 'sleeping was found in a parked car', 'was found in a parked car sleeping'], answer: 'was found sleeping in a parked car' },
+            { step: 'STEP 07', id: 'EX C-03', type: 'order', text: '騒音に負けずに私の声を届かせようとしたが，だめだった。<br>I tried in ( to / heard / above / make / vain / myself ) the noise.', options: ['vain to make myself heard above', 'to make above vain myself heard', 'myself vain to make heard above', 'vain to heard myself make above'], answer: 'vain to make myself heard above' },
+            { step: 'STEP 07', id: 'EX C-04', type: 'order', text: '何と言ってよいのかわからないので黙っていた。<br>I remained silent, ( to / not / say / what / knowing ).', options: ['not knowing what to say', 'knowing not what to say', 'what to not say knowing', 'not say to what knowing'], answer: 'not knowing what to say' },
+            { step: 'STEP 07', id: 'EX C-05', type: 'order', text: 'That tall ( sitting / man / bench / under / the / on ) the tree looks familiar to me.', options: ['man sitting on the bench under', 'man under sitting on the bench', 'man sitting under on the bench', 'sitting man on the bench under'], answer: 'man sitting on the bench under' },
+            { step: 'STEP 07', id: 'EX C-06', type: 'order', text: 'She told me ( tennis / that / she / playing / him / saw ).', options: ['that she saw him playing tennis', 'she saw that him playing tennis', 'that him saw she playing tennis', 'that she playing tennis saw him'], answer: 'that she saw him playing tennis' },
+            { step: 'STEP 07', id: 'EX C-07', type: 'order', text: 'I hiked a couple of hours from the mountaintop down to the lodge. I finally got to the bus stop ( another / following / minutes’ / thirty / walk ).', options: ['following another thirty minutes’ walk', 'another following thirty minutes’ walk', 'following thirty another minutes’ walk', 'thirty minutes’ walk following another'], answer: 'following another thirty minutes’ walk' },
+            { step: 'STEP 07', id: 'EX C-08', type: 'order', text: 'お客さんの投票で選ばれたいちばんよい出し物に賞をあげましょう。<br>Let’s ( most voted for / an award / attraction / give / to the best ) by visitors.', options: ['give an award to the best attraction most voted for', 'give an award to the attraction most voted for best', 'give to the best attraction an award most voted for', 'give most voted for an award to the best attraction'], answer: 'give an award to the best attraction most voted for' },
+            { step: 'STEP 07', id: 'EX C-09', type: 'order', text: '彼女は庭の美しい花を眺めて立っていた。<br>She ( the / pretty flowers / stood / at / in the garden / looking).', options: ['stood looking at the pretty flowers in the garden', 'stood at looking the pretty flowers in the garden', 'looking stood at the pretty flowers in the garden', 'stood looking the pretty flowers at in the garden'], answer: 'stood looking at the pretty flowers in the garden' }
+        ];
+
+        // ----------------------------------------------------------------------
+        // ゲームロジック
+        // ----------------------------------------------------------------------
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let hensachi = 0;
+        let lives = 3;
+        let timerInterval;
+        let timeLeft = 20;
+
+        function startLevel(stepFilter) {
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            if (stepFilter === 'ALL') {
+                // ALLの場合はスライスせずに全115問を出題
+                currentQuestions = [...quizData].sort(() => Math.random() - 0.5);
+            } else {
+                // 各STEPもスライスせずにその章の問題を全問出題
+                currentQuestions = quizData.filter(q => q.step === stepFilter).sort(() => Math.random() - 0.5);
+            }
+
+            currentQuestionIndex = 0;
+            hensachi = 0;
+            lives = 3;
+            updateHensachiDisplay();
+            updateLivesDisplay();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= currentQuestions.length) {
+                endGame(true);
+                return;
+            }
+
+            const q = currentQuestions[currentQuestionIndex];
+            document.getElementById('question-counter').innerText = `Question ${currentQuestionIndex + 1} / ${currentQuestions.length}`;
+            
+            // 問題文HTMLの生成
+            let questionHtml = `<div class="text-xl font-bold mb-3 text-indigo-300 drop-shadow-sm">${q.id}</div>`;
+            if (q.type === 'fill') {
+                questionHtml += `<div class="text-2xl font-medium leading-relaxed">${q.text.replace('(　　　)', '<span class="inline-block w-20 border-b-4 border-indigo-400 mx-2 shadow-sm"></span>')}</div>`;
+            } else if (q.type === 'error') {
+                questionHtml += `<div class="text-xl font-medium leading-relaxed">${q.text}</div>`;
+            } else if (q.type === 'order') {
+                questionHtml += `<div class="text-lg mb-2 text-gray-400 font-bold">次の語句を並べ替えて英文を完成させなさい：</div>`;
+                questionHtml += `<div class="text-xl font-medium leading-relaxed">${q.text}</div>`;
+            }
+            document.getElementById('question-text').innerHTML = questionHtml;
+
+            // 選択肢の生成
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            // 選択肢をシャッフル（ただしError指摘のような 1,2,3,4 の場合はシャッフルしない）
+            let shuffledOptions = [...q.options];
+            if (q.type !== 'error') {
+                shuffledOptions.sort(() => Math.random() - 0.5);
+            }
+
+            shuffledOptions.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 bg-indigo-800/60 hover:bg-indigo-600 rounded-xl transition duration-200 border border-indigo-500/50 hover:border-indigo-300 focus:outline-none focus:ring-4 focus:ring-indigo-400 text-lg font-medium';
+                
+                // エラー問題の場合は「○番が誤り」という表示にする
+                if (q.type === 'error') {
+                    btn.innerText = `[ ${option} ] の部分が誤り`;
+                } else if (q.type === 'order') {
+                    btn.innerText = option;
+                } else {
+                    btn.innerText = `${index + 1}. ${option}`;
+                }
+                
+                btn.onclick = () => checkAnswer(option);
+                optionsContainer.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 20;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const bar = document.getElementById('timer-bar');
+            if (bar) {
+                const percentage = (timeLeft / 20) * 100;
+                bar.style.width = `${percentage}%`;
+                
+                if (timeLeft > 10) {
+                    bar.className = 'timer-bar bg-green-500';
+                } else if (timeLeft > 5) {
+                    bar.className = 'timer-bar bg-yellow-400';
+                } else {
+                    bar.className = 'timer-bar bg-red-500';
+                }
+            }
+        }
+
+        function getFullSentence(q) {
+            if(q.type === 'fill') {
+                return q.text.replace('(　　　)', `<span class="text-yellow-300 font-bold border-b-2 border-yellow-300 px-2 mx-1">${q.answer}</span>`);
+            } else if (q.type === 'error') {
+                return `${q.text}<br><span class="text-gray-400 text-sm mt-3 block">誤りの箇所:</span> <span class="text-yellow-300 font-bold text-xl">[ ${q.answer} ] 番</span>`;
+            } else if (q.type === 'order') {
+                return `${q.text.split('<br>')[0]}<br><span class="text-yellow-300 font-bold mt-2 block bg-black/30 p-2 rounded">${q.answer}</span>`;
+            }
+            return `${q.text}<br>正解: <span class="text-yellow-300 font-bold">${q.answer}</span>`;
+        }
+
+        function getExplanation(step) {
+            switch(step) {
+                case 'STEP 04': return '【不定詞と動名詞】動詞によって、後ろに不定詞(to V)をとるか、動名詞(Ving)をとるかが決まります。decide, hopeなどはto Vを、finish, enjoyなどはVingを伴います。';
+                case 'STEP 05': return '【不定詞】名詞的用法・形容詞的用法・副詞的用法があります。「〜するために」「〜すべき」などの意味を文脈から判断しましょう。';
+                case 'STEP 06': return '【動名詞】前置詞の後ろは必ず動名詞になります。また、feel like Ving(〜したい気がする)などの重要イディオムも頻出です。';
+                case 'STEP 07': return '【分詞】名詞を修飾する際、修飾される名詞が「〜する」なら現在分詞(Ving)、「〜される」なら過去分詞(V.p.p.)を選びます。分詞構文にも注意しましょう。';
+                default: return '文法のルールを確認して復習しましょう！';
+            }
+        }
+
+        function handleTimeout() {
+            lives--;
+            updateLivesDisplay();
+            const q = currentQuestions[currentQuestionIndex];
+            showFeedback(false, true, getFullSentence(q), getExplanation(q.step));
+        }
+
+        function checkAnswer(selectedOption) {
+            clearInterval(timerInterval);
+            const q = currentQuestions[currentQuestionIndex];
+            const isCorrect = (selectedOption === q.answer);
+
+            if (isCorrect) {
+                hensachi += 2;
+                updateHensachiDisplay();
+            } else {
+                lives--;
+                updateLivesDisplay();
+            }
+
+            showFeedback(isCorrect, false, getFullSentence(q), getExplanation(q.step));
+        }
+
+        function showFeedback(isCorrect, isTimeout, correctAnswerText, explanationText) {
+            const overlay = document.getElementById('feedback-overlay');
+            const title = document.getElementById('feedback-title');
+            const detail = document.getElementById('feedback-detail');
+            
+            overlay.classList.remove('hidden');
+            
+            if (isCorrect) {
+                title.innerText = "Correct! 正解！";
+                title.className = "text-5xl font-extrabold text-green-400 mb-6 drop-shadow-lg";
+            } else {
+                if (isTimeout) {
+                    title.innerText = "Time Over...";
+                } else {
+                    title.innerText = "Wrong... 不正解";
+                }
+                title.className = "text-5xl font-extrabold text-red-500 mb-6 drop-shadow-lg";
+            }
+            
+            detail.innerHTML = `
+                <div class="mb-6 text-xl text-left bg-gray-800/80 p-6 rounded-xl border border-gray-600 shadow-inner">
+                    <p class="text-gray-400 text-sm mb-2 font-bold uppercase tracking-wider">完成文 / 正解</p>
+                    <div class="leading-relaxed font-medium">${correctAnswerText}</div>
+                </div>
+                <div class="text-left bg-indigo-900/70 p-5 rounded-xl border border-indigo-500/50 shadow-md">
+                    <p class="text-indigo-300 text-sm mb-2 font-bold"><i class="fas fa-lightbulb mr-2 text-yellow-300"></i>ワンポイント解説</p>
+                    <p class="text-base text-gray-200 leading-relaxed">${explanationText}</p>
+                </div>
+            `;
+        }
+
+        function updateHensachiDisplay() {
+            const display = document.getElementById('hensachi-display');
+            if (display) display.innerText = hensachi;
+        }
+
+        function updateLivesDisplay() {
+            const display = document.getElementById('lives-display');
+            if (display) {
+                let hearts = '';
+                for(let i=0; i<3; i++) {
+                    hearts += (i < lives) ? '❤️' : '🖤';
+                }
+                display.innerText = hearts;
+            }
+        }
+
+        function processNext() {
+            document.getElementById('feedback-overlay').classList.add('hidden');
+            if (lives <= 0) {
+                endGame(false);
+            } else {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        }
+
+        function endGame(isCleared) {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const title = document.getElementById('result-title');
+            const message = document.getElementById('result-message');
+            
+            if (isCleared && lives > 0) {
+                title.innerText = "合格おめでとう！\nSTAGE CLEARED!";
+                title.className = "text-4xl md:text-5xl font-extrabold text-yellow-400 mb-8 drop-shadow-xl whitespace-pre-line";
+                message.innerHTML = `素晴らしい成績です！全問突破しました！<br><br>最終偏差値: <span class="text-5xl font-black text-white ml-2 drop-shadow-md">${hensachi}</span><br><br>残りライフ: <span class="text-2xl">${'❤️'.repeat(lives)}</span>`;
+            } else {
+                title.innerText = "GAME OVER";
+                title.className = "text-5xl font-black text-red-500 mb-8 drop-shadow-xl";
+                message.innerHTML = `ライフがなくなりました...<br><br>最終偏差値: <span class="text-5xl font-black text-white ml-2 drop-shadow-md">${hensachi}</span><br><br>もう一度チャレンジしよう！`;
+            }
+        }
+
+        function goHome() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('home-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
